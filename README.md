@@ -1,58 +1,65 @@
 # @resonatehq/webserver
 
-`@resonatehq/webserver` is a transport binding for [Resonate](https://github.com/resonatehq/resonate) that exposes a webserver, enabling usage of the Resonate CLI without the requirement of a server.
+`@resonatehq/webserver` is a transport binding for the [Resonate](https://github.com/resonatehq/resonate) TypeScript SDK that exposes an embedded HTTP server, letting you run Resonate workers without a separate Resonate Server process — just the Resonate CLI.
 
-## Quick Start
+## Installation
 
-### Install
 ```bash
 npm install @resonatehq/webserver
 ```
 
-### Run
+## Usage
 
-**app.ts**
+Pass a `Webserver` transport instance when constructing `Resonate`, then start your application:
+
 ```ts
 import { type Context, Resonate } from "@resonatehq/sdk";
 import { Webserver } from "@resonatehq/webserver";
 
-async function main() {
-  const transport = new Webserver();
-  transport.start();
+const transport = new Webserver();
+transport.start();
 
-  const resonate = new Resonate({ transport });
-  resonate.register(fib);
-}
+const resonate = new Resonate({ transport });
 
-function* fib(ctx: Context, n: number): Generator {
+resonate.register("fib", function* fib(ctx: Context, n: number): Generator {
   if (n <= 1) return n;
-
-  const p1 = yield ctx.beginRpc(fib, n-1, ctx.options({ id: `fib.${n-1}` }));
-  const p2 = yield ctx.beginRpc(fib, n-2, ctx.options({ id: `fib.${n-2}` }));
-
-  return (yield p1) + (yield p2);
-}
-
-main();
+  const a = yield* ctx.rpc(fib, n - 1);
+  const b = yield* ctx.rpc(fib, n - 2);
+  return a + b;
+});
 ```
 
-Install the CLI:
+Install the Resonate CLI:
+
 ```bash
 brew install resonatehq/tap/resonate
 ```
+
 You can also download the [latest release](https://github.com/resonatehq/resonate/releases/latest).
 
-Start the app:
+Start your application:
+
 ```bash
 npx ts-node app.ts
 ```
 
-Invoke a function:
+Invoke a function via the CLI:
+
 ```bash
 resonate invoke fib.5 --func fib --arg 5
 ```
 
 Check the result:
+
 ```bash
 resonate promises get fib.5
 ```
+
+## Examples
+
+- [Load Balancing with Webserver Transport](https://github.com/resonatehq-examples/example-load-balancing-ts)
+- [Countdown with Webserver Transport](https://github.com/resonatehq-examples/example-countdown-web-ts)
+
+## Documentation
+
+Full documentation: [docs.resonatehq.io](https://docs.resonatehq.io)
