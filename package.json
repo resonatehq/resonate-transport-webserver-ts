@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.7",
-    "@types/node": "^24.10.1",
+    "@types/node": "^25.3.5",
     "open": "^11.0.0",
     "@types/koa": "^3.0.1",
     "@types/koa-bodyparser": "^4.3.13",
